@@ -6,56 +6,62 @@
 <title>Mi Panel</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-  /* ================= ESTILOS DEL DASHBOARD ================= */
+  /* Estilos del Dashboard */
   .dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
   .card { background: var(--cement); border: 2px solid var(--line); box-shadow: 6px 6px 0 var(--shadow); padding: 20px; display: flex; flex-direction: column; }
   .card.bg-paper { background: var(--bg); }
   .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 10px; margin-bottom: 15px; }
   .card-title { font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.1em; color: var(--terra); }
-  .card-link { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: bold; }
+  .card-link { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: bold; cursor: pointer; }
   .card-link:hover { color: var(--green); }
 
-  /* Columnas */
-  .col-4 { grid-column: span 4; }
-  .col-8 { grid-column: span 8; }
   .col-12 { grid-column: span 12; }
-  @media (max-width: 900px) { .col-4, .col-8, .col-12 { grid-column: span 12; } }
+  .col-6 { grid-column: span 6; }
+  @media (max-width: 900px) { .col-12, .col-6 { grid-column: span 12; } }
+
+  /* Próximos Eventos */
+  .eventos-list { display: flex; flex-direction: row; gap: 15px; flex-wrap: wrap; }
+  .evento-card { flex: 1; min-width: 250px; background: var(--bg); border: 2px solid var(--line); padding: 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .evento-card.urgente { border-left: 6px solid var(--terra); }
+  .evento-info h4 { font-family: Georgia, serif; font-size: 16px; font-weight: bold; margin-bottom: 2px; }
+  .evento-info p { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: bold; }
+  .evento-countdown { background: var(--ink); color: var(--bg); padding: 6px 10px; font-size: 13px; font-weight: bold; border: 2px solid var(--line); text-align: center; min-width: 120px; }
+  .evento-countdown span { color: var(--green); }
+
+  /* Objetivos Hoy (Kanban) */
+  .todo-list { display: flex; flex-direction: column; gap: 8px; }
+  .todo-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--line); cursor: pointer; transition: 0.1s; }
+  .todo-item:hover { background: var(--cement); }
+  .todo-item.done { opacity: 0.5; background: var(--bg); border-color: var(--muted); }
+  .todo-check { width: 18px; height: 18px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .todo-item.done .todo-check { background: var(--ink); color: var(--bg); }
+  .todo-item.done .todo-check::after { content: '✓'; font-size: 12px; font-weight: bold; }
+  .todo-text { font-size: 14px; font-weight: bold; }
+  .todo-item.done .todo-text { text-decoration: line-through; }
+
+  /* Objetivo Semanal (Plan) */
+  .plan-slider { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+  .plan-nav-btn { background: var(--bg); border: 2px solid var(--line); padding: 5px 10px; font-weight: bold; cursor: pointer; font-family: inherit; }
+  .plan-nav-btn:hover { background: var(--ink); color: var(--bg); }
+  .plan-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .plan-periodo { font-size: 12px; font-weight: bold; color: var(--terra); text-transform: uppercase; letter-spacing: 0.1em; }
+  .objetivo-mini-title { font-size: 20px; font-weight: bold; font-family: Georgia, serif; margin-bottom: 5px; }
+  .objetivo-mini-desc { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
+  .progress-container { margin-top: auto; }
+  .progress-text { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
+  .progress-bar { height: 16px; background: var(--bg); border: 2px solid var(--line); display: flex; }
+  .progress-fill { height: 100%; background: var(--green); border-right: 2px solid var(--line); transition: width 0.3s; }
 
   /* Hábitos */
-  .habit-list { display: flex; flex-direction: column; gap: 10px; }
-  .habit-item { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 5px; border: 1px solid transparent; transition: 0.1s; }
-  .habit-item:hover { background: rgba(42,40,37,0.05); border-color: var(--line); }
-  .habit-check { width: 22px; height: 22px; border: 2px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: center; transition: 0.1s; flex-shrink: 0; }
+  .habit-list { display: flex; flex-direction: row; gap: 10px; flex-wrap: wrap; }
+  .habit-item { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 10px; background: var(--bg); border: 2px solid var(--line); transition: 0.1s; }
+  .habit-item:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--shadow); }
+  .habit-check { width: 22px; height: 22px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .habit-check.done { background: var(--green); color: var(--bg); }
   .habit-check.done::after { content: '✓'; font-weight: bold; font-size: 16px; }
   .habit-name { font-size: 14px; font-weight: bold; }
   .habit-name.done { text-decoration: line-through; opacity: 0.6; }
 
-  /* Próximos Eventos */
-  .eventos-list { display: flex; flex-direction: column; gap: 15px; }
-  .evento-card { background: var(--bg); border: 2px solid var(--line); padding: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .evento-card.urgente { border-left: 6px solid var(--terra); }
-  .evento-card.trabajo { border-left: 6px solid var(--blue); }
-  .evento-card.normal { border-left: 6px solid var(--green); }
-  .evento-info h4 { font-family: Georgia, serif; font-size: 18px; font-weight: bold; margin-bottom: 4px; }
-  .evento-info p { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: bold; }
-  .evento-countdown { background: var(--ink); color: var(--bg); padding: 8px 12px; font-size: 14px; font-weight: bold; border: 2px solid var(--line); min-width: 140px; text-align: center; }
-  .evento-countdown span { color: var(--green); }
-
-  /* Progresos */
-  .project-block { margin-bottom: 20px; }
-  .project-block:last-child { margin-bottom: 0; }
-  .project-title { font-family: Georgia, serif; font-size: 20px; font-weight: bold; margin-bottom: 4px; }
-  .project-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-  .progress-container { margin-top: 10px; }
-  .progress-text { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .progress-bar { height: 18px; background: var(--bg); border: 2px solid var(--line); display: flex; }
-  .progress-fill { height: 100%; background: var(--green); border-right: 2px solid var(--line); }
-  .progress-fill.terra { background: var(--terra); }
-  .progress-fill.dark { background: var(--ink); }
-
-  .objetivo-mini-title { font-size: 15px; font-weight: bold; font-family: Georgia, serif; margin-bottom: 5px; }
-  .objetivo-mini-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
   .vacio { text-align: center; font-style: italic; color: var(--muted); font-family: Georgia, serif; padding: 10px 0; font-size: 13px; }
 </style>
 </head>
@@ -66,64 +72,59 @@
 </div>
 
 <main class="contenedor">
-  <header style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--line); padding-bottom: 18px; margin-bottom: 30px;">
+  <header style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--line); padding-bottom: 18px; margin-bottom: 25px;">
     <div class="header-text">
       <h1 style="font-family: Georgia, serif; font-size: 36px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.03em;">Mi Panel.</h1>
       <p id="fecha-hoy" style="color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: bold;"></p>
-    </div>
-    <div class="avatar" style="width: 50px; height: 50px; background: var(--green); color: var(--bg); border: 2px solid var(--line); box-shadow: 3px 3px 0 var(--shadow); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; font-family: Georgia, serif;">
-      U
     </div>
   </header>
 
   <div class="dashboard-grid">
     
-    <!-- FILA 1: HÁBITOS Y EVENTOS -->
-    <div class="card col-4 bg-paper">
-      <div class="card-header">
-        <div class="card-title">✅ Hábitos de hoy</div>
-        <a href="habitos.html" class="card-link">→</a>
-      </div>
-      <div class="habit-list" id="lista-habitos">
-        <p class="vacio">Cargando hábitos...</p>
-      </div>
-    </div>
-
-    <div class="card col-8">
+    <!-- PRÓXIMOS EVENTOS -->
+    <div class="card col-12 bg-paper">
       <div class="card-header">
         <div class="card-title">⏳ Próximos Eventos</div>
         <a href="calendario.html" class="card-link">Ver agenda →</a>
       </div>
-      <div class="eventos-list" id="lista-eventos">
-        <p class="vacio">Cargando agenda...</p>
-      </div>
+      <div class="eventos-list" id="panel-eventos"></div>
     </div>
 
-    <!-- FILA 2: OBJETIVOS -->
-    <div class="card col-4">
-      <div class="card-header"><div class="card-title">🔥 Semanal</div></div>
-      <div id="card-semanal"><p class="vacio">-</p></div>
-    </div>
-
-    <div class="card col-4 bg-paper">
-      <div class="card-header"><div class="card-title" style="color:var(--terra);">📅 Mensual</div></div>
-      <div id="card-mensual"><p class="vacio">-</p></div>
-    </div>
-
-    <div class="card col-4">
-      <div class="card-header"><div class="card-title" style="color:var(--muted);">🎯 Anual</div></div>
-      <div id="card-anual"><p class="vacio">-</p></div>
-    </div>
-
-    <!-- FILA 3: PROYECTO DE ESCRITURA -->
-    <div class="card col-12 bg-paper">
+    <!-- OBJETIVOS DE HOY (KANBAN) -->
+    <div class="card col-6">
       <div class="card-header">
-        <div class="card-title">✍️ Proyecto de escritura en curso</div>
-        <a href="biblioteca.html" class="card-link">Abrir →</a>
+        <div class="card-title">🎯 Objetivos de hoy (Kanban)</div>
+        <a href="tablero.html" class="card-link">Abrir tablero →</a>
       </div>
-      <div id="card-escritura">
-        <p class="vacio">No hay proyectos activos.</p>
+      <div class="todo-list" id="panel-hoy-list"></div>
+    </div>
+
+    <!-- OBJETIVO SEMANAL (PLAN) -->
+    <div class="card col-6 bg-paper">
+      <div class="card-header">
+        <div class="card-title">🔥 Objetivo de la semana (Plan)</div>
+        <a href="plan.html" class="card-link">Ver plan →</a>
       </div>
+      <div class="plan-slider">
+        <button class="plan-nav-btn" id="btn-plan-prev" onclick="moverObjetivoPlan(-1)">←</button>
+        <span class="plan-periodo" id="plan-periodo">Cargando...</span>
+        <button class="plan-nav-btn" id="btn-plan-next" onclick="moverObjetivoPlan(1)">→</button>
+      </div>
+      <div class="objetivo-mini-title" id="plan-titulo">...</div>
+      <div class="objetivo-mini-desc" id="plan-desc">...</div>
+      <div class="progress-container">
+        <div class="progress-text"><span>Completado</span><span id="plan-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="plan-bar" style="width: 0%;"></div></div>
+      </div>
+    </div>
+
+    <!-- HÁBITOS DE HOY -->
+    <div class="card col-12">
+      <div class="card-header">
+        <div class="card-title">✅ Hábitos de hoy</div>
+        <a href="habitos.html" class="card-link">Editar →</a>
+      </div>
+      <div class="habit-list" id="panel-habitos"></div>
     </div>
 
   </div>
@@ -133,8 +134,10 @@
 <script src="app.js"></script>
 <script>
   const escapeHTML = (str) => String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let listaHabitosGlobal = [];
-  let hoyISO = '';
+  let planObjetivos = [];
+  let planIdx = 0;
+  let hoyISO = new Date().toISOString().split('T')[0];
+  let habitosGlobal = [];
 
   async function initDashboard() {
     const loader = document.getElementById('loader');
@@ -143,209 +146,207 @@
       document.body.insertAdjacentHTML('beforeend', bottomNavHTML('dashboard'));
       
       const hoyDate = new Date();
-      hoyISO = iso(hoyDate); // Usamos la función iso() de app.js
-      
-      const opciones = { weekday: 'long', day: 'numeric', month: 'long' };
-      document.getElementById('fecha-hoy').innerText = hoyDate.toLocaleDateString('es-ES', opciones);
+      document.getElementById('fecha-hoy').innerText = hoyDate.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
       
       const session = await checkUser();
       if(!session) return;
 
-      // ----------------------------------------------------
-      // 1. HÁBITOS
-      // ----------------------------------------------------
-      try {
-        const { data: habitos, error } = await supabaseClient.from('habitos').select('*');
-        if (error) throw error;
-        
-        listaHabitosGlobal = habitos || [];
-        const cardHabitos = document.getElementById('lista-habitos');
-        
-        if (listaHabitosGlobal.length > 0) {
-          cardHabitos.innerHTML = listaHabitosGlobal.slice(0, 6).map(h => {
-            const hecho = h.dias && h.dias[hoyISO];
-            return `
-              <div class="habit-item" onclick="toggleHabito('${h.id}')">
-                <div class="habit-check ${hecho ? 'done' : ''}"></div>
-                <div class="habit-name ${hecho ? 'done' : ''}">${escapeHTML(h.nombre)}</div>
+      // 1. RUTINA DE CAMBIO DE DÍA AUTOMÁTICO
+      await checkRollover(session.user.id);
+
+      // 2. CARGAR DATOS EN PARALELO
+      const [resEventos, resTablero, resHabitos, resObjetivos] = await Promise.all([
+        supabaseClient.from('eventos').select('*').gte('fecha', hoyISO).order('fecha', { ascending: true }).order('hora_inicio', { ascending: true }),
+        supabaseClient.from('tablero').select('*').eq('columna', 'hoy'),
+        supabaseClient.from('habitos').select('*'),
+        supabaseClient.from('objetivos').select('*').eq('nivel', 4) // Semanales
+      ]);
+
+      // --- RENDERIZAR EVENTOS ---
+      const eventos = resEventos.data || [];
+      const containerEv = document.getElementById('panel-eventos');
+      if (eventos.length > 0) {
+        containerEv.innerHTML = eventos.slice(0, 2).map((ev, index) => {
+          let colorClass = ev.color === 'terracota' ? 'urgente' : '';
+          let hInicio = ev.hora_inicio ? ev.hora_inicio.substring(0,5) : '00:00';
+          return `
+            <div class="evento-card ${colorClass}">
+              <div class="evento-info">
+                <h4>${escapeHTML(ev.titulo)}</h4>
+                <p>${ev.fecha} a las ${hInicio}</p>
               </div>
-            `;
-          }).join('');
-        } else {
-          cardHabitos.innerHTML = '<p class="vacio">Sin hábitos configurados.</p>';
-        }
-      } catch(e) { console.error("Error hábitos:", e); }
-
-      // ----------------------------------------------------
-      // 2. PRÓXIMOS EVENTOS Y CUENTA ATRÁS
-      // ----------------------------------------------------
-      try {
-        const { data: eventos, error } = await supabaseClient.from('eventos').select('*').gte('fecha', hoyISO).order('fecha', { ascending: true }).order('hora_inicio', { ascending: true });
-        if (error) throw error;
-        
-        const cardEventos = document.getElementById('lista-eventos');
-        
-        if (eventos && eventos.length > 0) {
-          const proximos = eventos.slice(0, 2);
-          
-          cardEventos.innerHTML = proximos.map((ev, index) => {
-            let colorClass = 'normal';
-            if (ev.color === 'terracota') colorClass = 'urgente';
-            if (ev.color === 'azul') colorClass = 'trabajo';
-
-            const horaTexto = ev.hora_inicio ? ev.hora_inicio.substring(0, 5) : '';
-            // Formatear la fecha para mostrarla bonita (DD/MM/YYYY)
-            const [a, m, d] = ev.fecha.split('-');
-            
-            return `
-              <div class="evento-card ${colorClass}">
-                <div class="evento-info">
-                  <h4>${escapeHTML(ev.titulo)}</h4>
-                  <p>${d}/${m}/${a} a las ${horaTexto}</p>
-                </div>
-                <div class="evento-countdown" id="countdown-${index}">Calculando...</div>
-              </div>
-            `;
-          }).join('');
-
-          // Actualizar relojes cada segundo
-          setInterval(() => {
-            proximos.forEach((ev, index) => {
-              const hora = ev.hora_inicio || '00:00';
-              // Formato requerido: YYYY-MM-DDTHH:MM:00
-              const fechaObjetivo = new Date(`${ev.fecha}T${hora}:00`);
-              actualizarCountdown(`countdown-${index}`, fechaObjetivo);
-            });
-          }, 1000);
-          
-          // Ejecutar de inmediato
-          proximos.forEach((ev, index) => {
-            const hora = ev.hora_inicio || '00:00';
-            const fechaObjetivo = new Date(`${ev.fecha}T${hora}:00`);
-            actualizarCountdown(`countdown-${index}`, fechaObjetivo);
-          });
-
-        } else {
-          cardEventos.innerHTML = '<p class="vacio">No hay eventos próximos.</p>';
-        }
-      } catch(e) { console.error("Error eventos:", e); }
-
-      // ----------------------------------------------------
-      // 3. OBJETIVOS (PLAN)
-      // ----------------------------------------------------
-      try {
-        const { data: objetivos, error } = await supabaseClient.from('objetivos').select('*');
-        if (error) throw error;
-
-        function renderObjetivo(idContenedor, nivel, colorClase) {
-          const cont = document.getElementById(idContenedor);
-          const objsFiltrados = (objetivos || []).filter(o => o.nivel === nivel);
-          
-          if (objsFiltrados.length > 0) {
-            const o = objsFiltrados.sort((a,b) => b.id - a.id)[0];
-            const prog = o.progreso || (o.hecho ? 100 : 0);
-            cont.innerHTML = `
-              <div class="objetivo-mini-title">${escapeHTML(o.titulo)}</div>
-              <div class="objetivo-mini-desc">${o.periodo || 'Sin fecha'}</div>
-              <div class="progress-container" style="margin-top:auto;">
-                <div class="progress-text"><span>Completado</span><span>${prog}%</span></div>
-                <div class="progress-bar"><div class="progress-fill ${colorClase}" style="width: ${prog}%;"></div></div>
-              </div>
-            `;
-          } else {
-            cont.innerHTML = `<p class="vacio">Sin objetivos.</p>`;
-          }
-        }
-
-        renderObjetivo('card-semanal', 4, '');         
-        renderObjetivo('card-mensual', 3, 'terra');    
-        renderObjetivo('card-anual', 1, 'dark');       
-      } catch(e) { console.error("Error objetivos:", e); }
-
-      // ----------------------------------------------------
-      // 4. PROYECTO DE ESCRITURA
-      // ----------------------------------------------------
-      try {
-        const { data: proyectos, error } = await supabaseClient.from('proyectos').select('*').order('created_at', { ascending: false }).limit(1);
-        if (error) throw error;
-        
-        const cardEscritura = document.getElementById('card-escritura');
-        if (proyectos && proyectos.length > 0) {
-          const proy = proyectos[0];
-          const paginasTotales = proy.paginas ? proy.paginas.length : 0;
-          const progreso = Math.min(Math.round((paginasTotales / 50) * 100), 100); 
-          
-          cardEscritura.innerHTML = `
-            <div class="project-block">
-              <div class="project-title">${escapeHTML(proy.titulo)}</div>
-              <div class="project-sub">Páginas escritas: ${paginasTotales}</div>
-              <div class="progress-container">
-                <div class="progress-text"><span>Progreso (Meta: 50 pág)</span><span>${progreso}%</span></div>
-                <div class="progress-bar"><div class="progress-fill" style="width: ${progreso}%;"></div></div>
-              </div>
+              <div class="evento-countdown" id="cd-${index}">Calculando...</div>
             </div>
           `;
-        }
-      } catch(e) { console.error("Error proyectos:", e); }
+        }).join('');
 
-      // Ocultar Loader al terminar todo
+        // Actualizar cuentas atrás
+        setInterval(() => {
+          eventos.slice(0, 2).forEach((ev, index) => {
+            const hora = ev.hora_inicio || '00:00';
+            const target = new Date(`${ev.fecha}T${hora}:00`);
+            actualizarCountdown(`cd-${index}`, target);
+          });
+        }, 1000);
+        eventos.slice(0, 2).forEach((ev, index) => {
+          const hora = ev.hora_inicio || '00:00';
+          actualizarCountdown(`cd-${index}`, new Date(`${ev.fecha}T${hora}:00`));
+        });
+      } else {
+        containerEv.innerHTML = '<p class="vacio">No hay eventos próximos.</p>';
+      }
+
+      // --- RENDERIZAR KANBAN (Objetivos hoy) ---
+      const tareasHoy = resTablero.data || [];
+      const pendientes = tareasHoy.filter(t => !t.hecho);
+      const completados = tareasHoy.filter(t => t.hecho);
+      
+      const contHoy = document.getElementById('panel-hoy-list');
+      let htmlHoy = '';
+      
+      if (tareasHoy.length === 0) {
+        htmlHoy = '<p class="vacio">No hay objetivos para hoy.</p>';
+      } else {
+        if (pendientes.length > 0) {
+          htmlHoy += pendientes.map(t => `
+            <div class="todo-item" onclick="toggleTarea(${t.id}, ${t.hecho})">
+              <div class="todo-check"></div>
+              <div class="todo-text">${escapeHTML(t.texto)}</div>
+            </div>
+          `).join('');
+        }
+        if (completados.length > 0) {
+          htmlHoy += `<div style="border-top: 2px dashed var(--line); margin: 10px 0;"></div>`;
+          htmlHoy += completados.map(t => `
+            <div class="todo-item done" onclick="toggleTarea(${t.id}, ${t.hecho})">
+              <div class="todo-check"></div>
+              <div class="todo-text">${escapeHTML(t.texto)}</div>
+            </div>
+          `).join('');
+        }
+      }
+      contHoy.innerHTML = htmlHoy;
+
+      // --- RENDERIZAR HÁBITOS ---
+      const habitos = resHabitos.data || [];
+      habitosGlobal = habitos;
+      const contHab = document.getElementById('panel-habitos');
+      
+      if (habitos.length > 0) {
+        contHab.innerHTML = habitos.map(h => {
+          const hecho = h.dias && h.dias[hoyISO];
+          return `
+            <div class="habit-item" onclick="toggleHabito('${h.id}')">
+              <div class="habit-check ${hecho ? 'done' : ''}"></div>
+              <div class="habit-name ${hecho ? 'done' : ''}">${escapeHTML(h.nombre)}</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        contHab.innerHTML = '<p class="vacio">Sin hábitos configurados.</p>';
+      }
+
+      // --- RENDERIZAR OBJETIVOS PLAN ---
+      planObjetivos = resObjetivos.data || [];
+      renderObjetivoPlan();
+
       loader.style.display = 'none';
 
     } catch (err) {
-      console.error("Error crítico:", err);
-      loader.innerText = "Error de conexión. Revisa la consola.";
+      console.error(err);
+      loader.innerText = "Error al cargar. Revisa la consola.";
     }
   }
 
   // ==========================================
-  // INTERACCIÓN CON HÁBITOS
+  // LÓGICA DE CAMBIO DE DÍA (ROLLOVER)
   // ==========================================
-  window.toggleHabito = async function(id) {
-    const habito = listaHabitosGlobal.find(h => h.id == id);
-    if (!habito) return;
+  async function checkRollover(usuarioId) {
+    const lastRollover = localStorage.getItem('lastRolloverDate');
+    
+    // Si la fecha guardada es distinta a hoy, es un nuevo día
+    if (lastRollover !== hoyISO) {
+      
+      // 1. Tareas no hechas en "Hoy" pasan a "Mañana"
+      await supabaseClient.from('tablero').update({ columna: 'manana' }).eq('columna', 'hoy').eq('hecho', false).eq('user_id', usuarioId);
+      
+      // 2. Tareas hechas en "Hoy" se borran
+      await supabaseClient.from('tablero').delete().eq('columna', 'hoy').eq('hecho', true).eq('user_id', usuarioId);
+      
+      // 3. Tareas de "Mañana" pasan a "Hoy"
+      await supabaseClient.from('tablero').update({ columna: 'hoy' }).eq('columna', 'manana').eq('user_id', usuarioId);
+      
+      // Guardamos la fecha de hoy para que no se vuelva a repetir
+      localStorage.setItem('lastRolloverDate', hoyISO);
+      console.log("Cambio de día automático ejecutado.");
+    }
+  }
 
-    const nuevosDias = { ...(habito.dias || {}) };
+  // ==========================================
+  // INTERACCIONES
+  // ==========================================
+  window.toggleTarea = async function(id, estadoActual) {
+    const { error } = await supabaseClient.from('tablero').update({ hecho: !estadoActual }).eq('id', id);
+    if(!error) initDashboard();
+  };
+
+  window.toggleHabito = async function(id) {
+    const h = habitosGlobal.find(x => x.id == id);
+    if(!h) return;
+    const nuevosDias = { ...(h.dias || {}) };
     if (nuevosDias[hoyISO]) delete nuevosDias[hoyISO];
     else nuevosDias[hoyISO] = true;
-
-    habito.dias = nuevosDias;
     
-    // Actualizar UI al instante (Optimistic UI)
-    document.querySelectorAll(`.habit-item`).forEach(el => {
-        if (el.getAttribute('onclick') && el.getAttribute('onclick').includes(id)) {
-            el.querySelector('.habit-check').classList.toggle('done');
-            el.querySelector('.habit-name').classList.toggle('done');
-        }
-    });
+    // UI instantánea
+    if(event && event.currentTarget) {
+      event.currentTarget.querySelector('.habit-check').classList.toggle('done');
+      event.currentTarget.querySelector('.habit-name').classList.toggle('done');
+    }
 
-    // Guardar en Supabase en segundo plano
-    const { error } = await supabaseClient.from('habitos').update({ dias: nuevosDias }).eq('id', id);
-    if (error) alert("Error al guardar el hábito en la nube.");
+    await supabaseClient.from('habitos').update({ dias: nuevosDias }).eq('id', id);
   };
 
   // ==========================================
-  // LÓGICA DE LA CUENTA ATRÁS
+  // SLIDER PLAN SEMANAL
   // ==========================================
+  function renderObjetivoPlan() {
+    if(planObjetivos.length === 0) {
+      document.getElementById('plan-titulo').innerText = "Sin objetivos";
+      document.getElementById('plan-desc').innerText = "Añade uno en el Plan.";
+      document.getElementById('plan-pct').innerText = "0%";
+      document.getElementById('plan-bar').style.width = "0%";
+      return;
+    }
+    const obj = planObjetivos[planIdx];
+    document.getElementById('plan-periodo').innerText = obj.periodo || "Semana";
+    document.getElementById('plan-titulo').innerText = obj.titulo;
+    document.getElementById('plan-desc').innerText = obj.descripcion || "Sin descripción.";
+    document.getElementById('plan-pct').innerText = (obj.progreso || 0) + "%";
+    document.getElementById('plan-bar').style.width = (obj.progreso || 0) + "%";
+    
+    document.getElementById('btn-plan-prev').disabled = (planIdx === 0);
+    document.getElementById('btn-plan-next').disabled = (planIdx === planObjetivos.length - 1);
+  }
+
+  window.moverObjetivoPlan = function(dir) {
+    planIdx += dir;
+    if(planIdx < 0) planIdx = 0;
+    if(planIdx >= planObjetivos.length) planIdx = planObjetivos.length - 1;
+    renderObjetivoPlan();
+  };
+
   function actualizarCountdown(idElemento, fechaObjetivo) {
     const el = document.getElementById(idElemento);
     if (!el) return;
-
-    const ahora = new Date();
-    const diferencia = fechaObjetivo - ahora;
-
-    if (isNaN(diferencia)) { el.innerHTML = "Error"; return; }
-    if (diferencia <= 0) { el.innerHTML = "¡Ahora!"; return; }
-
-    const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
-    const horas = Math.floor((diferencia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
-    const segundos = Math.floor((diferencia % (1000 * 60)) / 1000);
-
-    let texto = '';
-    if (dias > 0) texto += `<span>${dias}d</span> `;
-    texto += `<span>${horas}h</span> <span>${minutos}m</span> <span>${segundos}s</span>`;
-
-    el.innerHTML = texto;
+    const dif = fechaObjetivo - new Date();
+    if (dif <= 0) { el.innerHTML = "¡Ahora!"; return; }
+    const d = Math.floor(dif / (1000 * 60 * 60 * 24));
+    const h = Math.floor((dif % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((dif % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((dif % (1000 * 60)) / 1000);
+    let txt = d > 0 ? `<span>${d}d</span> ` : '';
+    txt += `<span>${h}h</span> <span>${m}m</span> <span>${s}s</span>`;
+    el.innerHTML = txt;
   }
 
   initDashboard();
