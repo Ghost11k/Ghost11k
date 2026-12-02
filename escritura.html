@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista Previa - Escritura Sutil</title>
+<style>
+  /* ================= VARIABLES ================= */
+  :root {
+    --bg: #ede8dc;
+    --cement: #a8a294;
+    --ink: #2a2825;
+    --muted: #4a4640;
+    --line: #2a2825;
+    --green: #4a8a2a;
+    --shadow: #2a2825;
+    --paper: #fdfdfc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(42,40,37,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,40,37,0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font-family: ui-monospace, 'Courier New', monospace;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ================= BARRA LATERAL ================= */
+  .sidebar {
+    width: 280px;
+    background: var(--cement);
+    border-right: 3px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 0 var(--shadow);
+    z-index: 10;
+    transition: margin-left 0.3s ease; 
+  }
+  
+  .sidebar.oculta {
+    margin-left: -280px; 
+  }
+
+  .sidebar-header { padding: 20px; border-bottom: 2px solid var(--line); }
+  .sidebar-header h2 { font-family: Georgia, serif; font-size: 20px; margin-bottom: 10px; }
+  .btn-new { 
+    width: 100%; padding: 10px; background: transparent; border: 2px dashed var(--line); 
+    font-family: inherit; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 11px;
+  }
+  .btn-new:hover { background: var(--bg); }
+  
+  .sidebar-list { flex: 1; overflow-y: auto; padding: 10px; }
+  .project-item {
+    padding: 12px; border: 2px solid var(--line); background: var(--bg);
+    margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-weight: bold; font-size: 13px; transition: 0.1s;
+  }
+  .project-item:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--shadow); }
+  .project-item.active { background: var(--green); color: white; border-color: var(--green); }
+  .btn-del { background: none; border: none; color: inherit; font-weight: bold; cursor: pointer; opacity: 0.5; font-size: 14px; }
+  .btn-del:hover { opacity: 1; color: #ffcccc; }
+
+  /* ================= ÁREA PRINCIPAL ================= */
+  .main-area { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+  
+  .editor-header {
+    padding: 15px 25px; border-bottom: 3px solid var(--line); background: var(--cement);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+  }
+  
+  .header-left { display: flex; align-items: center; gap: 15px; width: 100%; max-width: 600px; }
+  
+  /* BOTÓN SUTIL (Solo icono) */
+  .btn-toggle {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 26px; cursor: pointer; transition: 0.2s;
+    padding: 0 5px; line-height: 1;
+  }
+  .btn-toggle:hover { color: var(--ink); transform: scale(1.1); }
+  .btn-toggle:active { transform: scale(0.9); }
+
+  .title-input {
+    font-family: Georgia, serif; font-size: 24px; font-weight: bold; border: none; background: transparent;
+    color: var(--ink); outline: none; flex: 1;
+  }
+  .title-input:focus { border-bottom: 2px solid var(--green); }
+  
+  .pagination-controls { display: flex; gap: 10px; align-items: center; font-weight: bold; font-size: 13px; }
+  .btn-page {
+    background: var(--bg); border: 2px solid var(--line); padding: 6px 12px;
+    font-family: inherit; font-weight: bold; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .btn-page:hover { background: var(--ink); color: var(--bg); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--shadow); }
+  .btn-page:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-page.green { background: var(--green); color: white; border-color: var(--green); }
+
+  /* ================= ZONA DE TRABAJO A4 ================= */
+  .workspace {
+    flex: 1; overflow: auto; padding: 40px; display: flex; justify-content: center; align-items: flex-start;
+  }
+
+  .a4-sheet {
+    background: var(--paper);
+    width: 21cm;
+    height: 29.7cm; 
+    padding: 2.54cm; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15), 0 0 0 2px var(--line);
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden; 
+  }
+
+  .a4-sheet textarea {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    resize: none;
+    overflow: hidden; 
+    font-family: 'Courier New', Courier, monospace; 
+    font-size: 16px;
+    line-height: 1.8;
+    color: #111;
+    outline: none;
+    margin: 0; padding: 0;
+    display: block;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  .measure-div {
+    position: absolute;
+    top: 2.54cm; left: 2.54cm; right: 2.54cm;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .empty-editor {
+    text-align: center; font-family: Georgia, serif; font-style: italic;
+    color: var(--muted); margin-top: 20vh; font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Mis Obras</h2>
+    <button class="btn-new" onclick="crearProyecto()">+ Nuevo Proyecto</button>
+  </div>
+  <div class="sidebar-list" id="lista-proyectos"></div>
+</aside>
+
+<main class="main-area" id="main-area">
+  <div class="empty-editor">Selecciona o crea un proyecto en la barra lateral para empezar a escribir.</div>
+</main>
+
+<script>
+  let db = {
+    proyectos: [
+      { id: '1', titulo: 'El Jardín de las Sombras', paginas: ['Había una vez un jardín que no aparecía en los mapas...'] }
+    ]
+  };
+  let proyectoActivoId = null;
+  let paginaActualIdx = 0;
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  // ==========================================
+  // OCULTAR / MOSTRAR BARRA LATERAL (Sutil)
+  // ==========================================
+  window.toggleSidebar = () => {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('oculta');
+  };
+
+  function renderSidebar() {
+    const lista = document.getElementById('lista-proyectos');
+    if (db.proyectos.length === 0) {
+      lista.innerHTML = '<p style="font-size:12px; text-align:center; color:var(--muted);">Sin proyectos</p>';
+      return;
+    }
+    lista.innerHTML = db.proyectos.map(p => `
+      <div class="project-item ${p.id === proyectoActivoId ? 'active' : ''}" onclick="abrirProyecto('${p.id}')">
+        <span>${p.titulo}</span>
+        <button class="btn-del" onclick="borrarProyecto('${p.id}', event)">✕</button>
+      </div>
+    `).join('');
+  }
+
+  window.crearProyecto = () => {
+    const titulo = prompt('Nombre de tu nuevo proyecto:');
+    if (!titulo || !titulo.trim()) return;
+    const nuevo = { id: uid(), titulo: titulo.trim(), paginas: [''] };
+    db.proyectos.push(nuevo);
+    abrirProyecto(nuevo.id);
+  };
+
+  window.borrarProyecto = (id, event) => {
+    event.stopPropagation();
+    if (!confirm('¿Borrar proyecto?')) return;
+    db.proyectos = db.proyectos.filter(p => p.id !== id);
+    if (proyectoActivoId === id) {
+      proyectoActivoId = null;
+      document.getElementById('main-area').innerHTML = `<div class="empty-editor">Selecciona o crea un proyecto para empezar a escribir.</div>`;
+    }
+    renderSidebar();
+  };
+
+  window.abrirProyecto = (id) => {
+    proyectoActivoId = id;
+    paginaActualIdx = 0;
+    renderSidebar();
+    renderEditor();
+  };
+
+  function renderEditor() {
+    const main = document.getElementById('main-area');
+    const proy = db.proyectos.find(p => p.id === proyectoActivoId);
+    if (!proy) return;
+
+    const numPaginas = proy.paginas.length;
+
+    main.innerHTML = `
+      <div class="editor-header">
+        <div class="header-left">
+          <!-- Icono sutil para ocultar/mostrar -->
+          <button class="btn-toggle" onclick="toggleSidebar()" title="Mostrar/Ocultar menú">☰</button>
+          <input type="text" class="title-input" id="edit-titulo" value="${proy.titulo}" placeholder="Título de la obra">
+        </div>
+        <div class="pagination-controls">
+          <button class="btn-page" onclick="cambiarPagina(-1)" ${paginaActualIdx === 0 ? 'disabled' : ''}>←</button>
+          <span>Pág ${paginaActualIdx + 1} / ${numPaginas}</span>
+          <button class="btn-page" onclick="cambiarPagina(1)" ${paginaActualIdx === numPaginas - 1 ? 'disabled' : ''}>→</button>
+          <button class="btn-page green" onclick="anadirPagina()">+ Página</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <div class="a4-sheet">
+          <textarea id="texto-a4" placeholder="Érase una vez...">${proy.paginas[paginaActualIdx]}</textarea>
+          <div id="measure-div" class="measure-div"></div>
+        </div>
+      </div>
+    `;
+
+    const inputTitulo = document.getElementById('edit-titulo');
+    const textarea = document.getElementById('texto-a4');
+    const measureDiv = document.getElementById('measure-div');
+
+    inputTitulo.addEventListener('input', () => {
+      proy.titulo = inputTitulo.value;
+      renderSidebar();
+    });
+
+    textarea.addEventListener('input', () => {
+      const text = textarea.value;
+      measureDiv.textContent = text + '\u00A0';
+
+      const textHeight = measureDiv.getBoundingClientRect().height;
+      const boxHeight = textarea.getBoundingClientRect().height;
+
+      if (textHeight > boxHeight + 1) {
+        let low = 0, high = text.length, splitIdx = 0;
+
+        while (low <= high) {
+          let mid = Math.floor((low + high) / 2);
+          measureDiv.textContent = text.substring(0, mid) + '\u00A0';
+          if (measureDiv.getBoundingClientRect().height <= boxHeight + 1) {
+            splitIdx = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+
+        let lastSpace = text.lastIndexOf(' ', splitIdx);
+        let finalSplitIdx = lastSpace > 0 ? lastSpace : splitIdx;
+
+        let textFits = text.substring(0, finalSplitIdx);
+        let textOverflows = text.substring(finalSplitIdx).trimStart();
+
+        proy.paginas[paginaActualIdx] = textFits;
+        proy.paginas.splice(paginaActualIdx + 1, 0, textOverflows);
+
+        paginaActualIdx++;
+        renderEditor();
+
+        setTimeout(() => {
+          const newTa = document.getElementById('texto-a4');
+          if (newTa) {
+            newTa.focus();
+            newTa.setSelectionRange(0, 0);
+          }
+        }, 50);
+      } else {
+        proy.paginas[paginaActualIdx] = text;
+      }
+    });
+
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }
+
+  window.cambiarPagina = (delta) => {
+    const proy = db.proyectos.find(p => p.id === proyectoActivoId);
+    const nueva = paginaActualIdx + delta;
+    if (nueva >= 0 && nueva < proy.paginas.length) {
+      paginaActualIdx = nueva;
+      renderEditor();
+    }
+  };
+
+  window.anadirPagina = () => {
+    const proy = db.proyectos.find(p => p.id === proyectoActivoId);
+    proy.paginas.push('');
+    paginaActualIdx = proy.paginas.length - 1;
+    renderEditor();
+    setTimeout(() => document.getElementById('texto-a4').focus(), 50);
+  };
+
+  renderSidebar();
+  if (db.proyectos.length > 0) abrirProyecto(db.proyectos[0].id);
+</script>
+</body>
+</html>
