@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonterías</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .index-card { background: var(--bg); border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); padding: 25px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; transition: 0.1s; }
+  .index-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); background: var(--cement); }
+  .index-icon { font-size: 40px; margin-bottom: 15px; }
+  .index-title { font-family: Georgia, serif; font-size: 22px; font-weight: bold; margin-bottom: 5px; }
+  .index-desc { font-size: 13px; color: var(--muted); }
+  .index-tag { align-self: flex-start; margin-top: 15px; background: var(--ink); color: var(--bg); padding: 2px 8px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="loader" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#ede8dc; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:monospace; font-weight:bold; color:#2a2825;">Cargando...</div>
+
+<main class="contenedor">
+  <div class="panel-head">
+    <h1>Tonterías.</h1>
+    <div class="tag">Índice de mi mundo personal</div>
+  </div>
+
+  <div class="index-grid">
+    <a href="diario.html" class="index-card">
+      <div class="index-icon">📔</div><div class="index-title">Diario</div><div class="index-desc">Reflexiones y notas rápidas de mi día a día.</div><div class="index-tag">Personal</div>
+    </a>
+    <a href="escritura.html" class="index-card">
+      <div class="index-icon">✍️</div><div class="index-title">Escritura</div><div class="index-desc">Mis proyectos de escritura y novelas en formato A4.</div><div class="index-tag">Creatividad</div>
+    </a>
+    <a href="libros.html" class="index-card">
+      <div class="index-icon">📚</div><div class="index-title">Libros</div><div class="index-desc">Mi biblioteca personal: leyendo, por leer y leídos.</div><div class="index-tag">Lectura</div>
+    </a>
+    <a href="compras.html" class="index-card">
+      <div class="index-icon">🛒</div><div class="index-title">Próximas Compras</div><div class="index-desc">Cosas que necesito o quiero comprar pronto.</div><div class="index-tag">Wishlist</div>
+    </a>
+    <a href="#" class="index-card">
+      <div class="index-icon">🎌</div><div class="index-title">Anime y Manga</div><div class="index-desc">Lista de animes que estoy viendo y mangas favoritos.</div><div class="index-tag">Ocio</div>
+    </a>
+    <a href="#" class="index-card">
+      <div class="index-icon">🤖</div><div class="index-title">Robótica</div><div class="index-desc">Proyectos de Arduino, impresión 3D y electrónica.</div><div class="index-tag">Proyectos</div>
+    </a>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+  async function init() {
+    document.body.insertAdjacentHTML('beforeend', bottomNavHTML('tonterias'));
+    await checkUser();
+    document.getElementById('loader').style.display = 'none';
+  }
+  init();
+</script>
+</body>
+</html>
