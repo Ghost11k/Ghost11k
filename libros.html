@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libros</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .sidebar-layout { display: flex; gap: 20px; height: 75vh; }
+  @media (max-width: 800px) { .sidebar-layout { flex-direction: column; height: auto; } }
+  .sidebar { flex: 0 0 200px; background: var(--cement); border: 2px solid var(--line); padding: 15px; box-shadow: 4px 4px 0 var(--shadow); }
+  .main-content { flex: 1; display: flex; flex-direction: column; }
+  .menu-item { padding: 12px; border: 1px solid var(--line); background: var(--bg); margin-bottom: 10px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+  .menu-item:hover { background: var(--ink); color: var(--bg); }
+  .menu-item.activo { background: var(--green); color: white; border-color: var(--green); }
+  .book-card { background: var(--bg); border: 2px solid var(--line); padding: 15px; margin-bottom: 15px; position: relative; box-shadow: 2px 2px 0 var(--shadow); }
+  .book-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--terra); }
+  .book-card.leyendo::before { background: var(--blue); }
+  .book-card.leido::before { background: var(--green); }
+  .book-card h4 { font-family: Georgia, serif; font-size: 18px; margin-bottom: 4px; margin-left: 8px; }
+  .book-card p { font-size: 13px; color: var(--muted); margin-left: 8px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div id="loader" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#ede8dc; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:monospace; font-weight:bold; color:#2a2825;">Cargando...</div>
+
+<main class="contenedor">
+  <div class="panel-head">
+    <h1>Libros.</h1>
+    <div class="tag">Mi biblioteca personal</div>
+  </div>
+
+  <div class="sidebar-layout">
+    <div class="sidebar">
+      <h3 style="border-bottom:2px solid var(--line); padding-bottom:10px; margin-bottom:15px; font-family:Georgia;">Categorías</h3>
+      <div class="menu-item activo" onclick="cambiarFiltro('todos', this)">📚 Todos</div>
+      <div class="menu-item" onclick="cambiarFiltro('por-leer', this)">🕒 Por leer</div>
+      <div class="menu-item" onclick="cambiarFiltro('leyendo', this)">📖 Leyendo</div>
+      <div class="menu-item" onclick="cambiarFiltro('leido', this)">✅ Leídos</div>
+    </div>
+    <div class="main-content">
+      <div class="block" style="margin-bottom:15px; padding:15px; flex:0 0 auto;">
+        <form id="form-libro" style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="l-titulo" placeholder="Título" required style="flex:1; border:2px solid var(--line); padding:8px; background:var(--bg); color:var(--ink);">
+          <input type="text" id="l-autor" placeholder="Autor" style="flex:1; border:2px solid var(--line); padding:8px; background:var(--bg); color:var(--ink);">
+          <select id="l-estado" style="border:2px solid var(--line); padding:8px; background:var(--bg); color:var(--ink); font-weight:bold;">
+            <option value="por-leer">Por leer</option>
+            <option value="leyendo">Leyendo</option>
+            <option value="leido">Leído</option>
+          </select>
+          <button type="submit" class="btn green" style="padding:8px 15px;">Añadir</button>
+        </form>
+      </div>
+      <div class="block" style="flex:1; overflow-y:auto;">
+        <div id="lista-libros"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+  let usuarioId = null;
+  let libros = [];
+  let filtroActivo = 'todos';
+
+  async function init() {
+    document.body.insertAdjacentHTML('beforeend', bottomNavHTML('tonterias'));
+    const session = await checkUser();
+    if(!session) return;
+    usuarioId = session.user.id;
+    await cargarLibros();
+    document.getElementById('loader').style.display = 'none';
+  }
+
+  async function cargarLibros() {
+    const { data } = await supabaseClient.from('libros').select('*').order('created_at', { ascending: false });
+    libros = data || [];
+    renderLibros();
+  }
+
+  window.cambiarFiltro = (f, btn) => {
+    filtroActivo = f;
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('activo'));
+    btn.classList.add('activo');
+    renderLibros();
+  };
+
+  function renderLibros() {
+    const contenedor = document.getElementById('lista-libros');
+    let filtrados = filtroActivo === 'todos' ? libros : libros.filter(l => l.estado === filtroActivo);
+    if(filtrados.length === 0) { contenedor.innerHTML = '<p class="vacio">No hay libros.</p>'; return; }
+    
+    contenedor.innerHTML = filtrados.map(l => {
+      let btn = l.estado === 'por-leer' ? 'Empezar →' : l.estado === 'leyendo' ? 'Terminar ✓' : 'Releer';
+      return `
+        <div class="book-card ${l.estado}">
+          <h4>${esc(l.titulo)}</h4>
+          <p>${esc(l.autor || 'Autor desconocido')} • <strong>${l.estado.toUpperCase()}</strong></p>
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-right:8px;">
+            <button class="btn ghost" onclick="cambiarEstado(${l.id}, '${l.estado}')">${btn}</button>
+            <button class="btn danger" onclick="borrarLibro(${l.id})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('form-libro').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const titulo = document.getElementById('l-titulo').value.trim();
+    const autor = document.getElementById('l-autor').value.trim();
+    const estado = document.getElementById('l-estado').value;
+    if(!titulo) return;
+    await supabaseClient.from('libros').insert([{ titulo, autor, estado, user_id: usuarioId }]);
+    document.getElementById('l-titulo').value = '';
+    document.getElementById('l-autor').value = '';
+    await cargarLibros();
+  });
+
+  window.cambiarEstado = async (id, estadoActual) => {
+    let nuevo = estadoActual === 'por-leer' ? 'leyendo' : estadoActual === 'leyendo' ? 'leido' : 'por-leer';
+    await supabaseClient.from('libros').update({ estado: nuevo }).eq('id', id);
+    await cargarLibros();
+  };
+
+  window.borrarLibro = async (id) => {
+    if(!confirm('¿Eliminar libro?')) return;
+    await supabaseClient.from('libros').delete().eq('id', id);
+    await cargarLibros();
+  };
+
+  init();
+</script>
+</body>
+</html>

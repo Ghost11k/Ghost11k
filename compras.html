@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Próximas Compras</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .lista-compras { display: flex; flex-direction: column; gap: 10px; }
+  .item-compra { display: flex; align-items: center; gap: 15px; background: var(--bg); border: 2px solid var(--line); padding: 12px 15px; box-shadow: 2px 2px 0 var(--shadow); }
+  .item-compra.hecho { opacity: 0.5; }
+  .item-compra.hecho .texto { text-decoration: line-through; }
+  .check-compra { width: 22px; height: 22px; border: 2px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .item-compra.hecho .check-compra { background: var(--green); color: white; }
+  .item-compra.hecho .check-compra::after { content: '✓'; font-weight: bold; }
+  .texto { flex: 1; font-size: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div id="loader" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#ede8dc; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:monospace; font-weight:bold; color:#2a2825;">Cargando...</div>
+
+<main class="contenedor">
+  <div class="panel-head">
+    <h1>Próximas Compras.</h1>
+    <div class="tag">Wishlist y necesidades</div>
+  </div>
+
+  <div class="block" style="margin-bottom:20px;">
+    <form id="form-compra" style="display:flex; gap:10px;">
+      <input type="text" id="c-texto" placeholder="Ej: Comprar café, libro de Arduino..." style="flex:1; border:2px solid var(--line); padding:10px; background:var(--bg); color:var(--ink);">
+      <button type="submit" class="btn green">Añadir</button>
+    </form>
+  </div>
+
+  <div class="block">
+    <div class="section-head"><h2 class="section-title">Lista de la compra</h2></div>
+    <div class="lista-compras" id="lista-compras"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+  let usuarioId = null;
+
+  async function init() {
+    document.body.insertAdjacentHTML('beforeend', bottomNavHTML('tonterias'));
+    const session = await checkUser();
+    if(!session) return;
+    usuarioId = session.user.id;
+    await cargarCompras();
+    document.getElementById('loader').style.display = 'none';
+  }
+
+  async function cargarCompras() {
+    // Usamos la tabla 'personal' pero filtrando por categoria 'Compra'
+    const { data } = await supabaseClient.from('personal').select('*').eq('categoria', 'Compra').order('id', { ascending: false });
+    const $l = document.getElementById('lista-compras');
+    if(!data || !data.length) { $l.innerHTML = '<p class="vacio">No hay compras pendientes.</p>'; return; }
+    
+    // Ordenar: pendientes primero, completadas al final
+    data.sort((a,b) => a.completado - b.completado);
+
+    $l.innerHTML = data.map(c => `
+      <div class="item-compra ${c.completado ? 'hecho' : ''}">
+        <div class="check-compra" onclick="toggleCompra(${c.id}, ${c.completado})"></div>
+        <div class="texto">${esc(c.titulo)}</div>
+        <button class="btn danger" onclick="borrarCompra(${c.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('form-compra').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('c-texto');
+    if(!input.value.trim()) return;
+    await supabaseClient.from('personal').insert([{ categoria: 'Compra', titulo: input.value.trim(), user_id: usuarioId }]);
+    input.value = '';
+    await cargarCompras();
+  });
+
+  window.toggleCompra = async (id, estado) => {
+    await supabaseClient.from('personal').update({ completado: !estado }).eq('id', id);
+    await cargarCompras();
+  };
+
+  window.borrarCompra = async (id) => {
+    if(!confirm('¿Eliminar?')) return;
+    await supabaseClient.from('personal').delete().eq('id', id);
+    await cargarCompras();
+  };
+
+  init();
+</script>
+</body>
+</html>
