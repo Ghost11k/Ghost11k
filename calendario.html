@@ -3,28 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vista Previa - Agenda Full Screen</title>
+<title>Agenda</title>
+<link rel="stylesheet" href="styles.css">
 <style>
   /* ================= VARIABLES ================= */
   :root {
-    --bg: #ede8dc;
-    --cement: #a8a294;
-    --ink: #2a2825;
-    --muted: #4a4640;
-    --line: #2a2825;
-    --green: #4a8a2a;
-    --green-soft: #d4e6c4;
-    --terra: #a8563c;
-    --blue: #2a5a8a;
-    --shadow: #2a2825;
+    --bg: #ede8dc; --cement: #a8a294; --ink: #2a2825; --muted: #4a4640;
+    --line: #2a2825; --green: #4a8a2a; --green-soft: #d4e6c4;
+    --terra: #a8563c; --blue: #2a5a8a; --shadow: #2a2825;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
   
-  body, html {
-    height: 100%;
-    overflow: hidden; /* Evita scroll global */
-  }
+  /* Evitar scroll global, pero dejar espacio para el menú de abajo */
+  body, html { height: 100%; overflow: hidden; }
   
   body {
     background-color: var(--bg);
@@ -36,6 +28,7 @@
     font-family: ui-monospace, 'Courier New', monospace;
     display: flex;
     flex-direction: column;
+    height: calc(100vh - 60px); /* Ajuste para dejar hueco al menú inferior */
   }
 
   /* ================= CABECERA ================= */
@@ -43,7 +36,7 @@
     display: flex; justify-content: space-between; align-items: center;
     padding: 15px 30px; background: var(--cement);
     border-bottom: 3px solid var(--line); flex-shrink: 0;
-    flex-wrap: wrap; gap: 15px;
+    flex-wrap: wrap; gap: 10px;
   }
 
   .cal-title { display: flex; align-items: baseline; gap: 10px; }
@@ -62,17 +55,12 @@
   button.btn-cal:active { transform: translate(2px, 2px); box-shadow: none; }
   button.btn-cal.activo { background: var(--green); border-color: var(--green); color: white; }
 
-  /* Selector de vista */
   .view-selector { display: flex; gap: 5px; }
 
   /* ================= CONTENEDOR PRINCIPAL ================= */
-  .calendar-wrapper {
-    flex: 1; display: flex; flex-direction: column; overflow: hidden;
-  }
+  .calendar-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
-  /* =========================================
-     VISTA MENSUAL
-     ========================================= */
+  /* ================= VISTA MENSUAL ================= */
   .view-month { display: flex; flex-direction: column; height: 100%; }
   
   .weekdays-row {
@@ -92,11 +80,13 @@
 
   .day-cell {
     border-right: 2px solid var(--line); border-bottom: 2px solid var(--line);
-    padding: 5px; display: flex; flex-direction: column; overflow: hidden;
+    padding: 5px; display: flex; flex-direction: column; overflow: hidden; cursor: pointer;
+    transition: background 0.1s;
   }
+  .day-cell:hover { background: var(--cement); }
   .day-cell:nth-child(7n) { border-right: none; }
   .day-cell:nth-last-child(-n+7) { border-bottom: none; }
-  .day-cell.other-month { background: rgba(168, 162, 148, 0.1); color: var(--muted); }
+  .day-cell.other-month { background: rgba(168, 162, 148, 0.1); color: var(--muted); pointer-events: none; }
   .day-cell.today { background: var(--green-soft); }
   
   .day-num {
@@ -111,33 +101,23 @@
     border: 1px solid var(--line); background: var(--green); color: white;
     font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .event.terra { background: var(--terra); }
-  .event.outline { background: transparent; color: var(--ink); border: 2px solid var(--blue); }
+  .event.terracota { background: var(--terra); }
+  .event.azul { background: var(--blue); }
 
-  /* =========================================
-     VISTA SEMANAL
-     ========================================= */
+  /* ================= VISTA SEMANAL ================= */
   .view-week { display: none; flex-direction: column; height: 100%; }
   
-  .week-header {
-    display: flex; background: var(--cement); border-bottom: 2px solid var(--line); flex-shrink: 0;
-  }
+  .week-header { display: flex; background: var(--cement); border-bottom: 2px solid var(--line); flex-shrink: 0; }
   .week-time-col { width: 60px; flex-shrink: 0; border-right: 2px solid var(--line); }
   .week-day-h {
     flex: 1; text-align: center; padding: 10px 0; border-right: 2px solid var(--line);
-    font-size: 12px; font-weight: bold; text-transform: uppercase;
+    font-size: 12px; font-weight: bold; text-transform: uppercase; cursor: pointer;
   }
   .week-day-h:last-child { border-right: none; }
   .week-day-h.today { background: var(--green-soft); color: var(--green); }
 
-  .week-body {
-    flex: 1; display: flex; flex-direction: column; overflow-y: auto;
-  }
-  
-  .time-row {
-    display: flex; flex: 1; min-height: 50px; /* Altura mínima por hora */
-    border-bottom: 1px solid var(--line);
-  }
+  .week-body { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+  .time-row { display: flex; flex: 1; min-height: 50px; border-bottom: 1px solid var(--line); }
   .time-row:last-child { border-bottom: none; }
   
   .time-label {
@@ -145,36 +125,40 @@
     font-size: 10px; color: var(--muted); font-weight: bold;
     text-align: right; padding-right: 8px; padding-top: 4px;
   }
-  
-  .time-slot {
-    flex: 1; border-right: 1px solid var(--line); position: relative; cursor: pointer;
-  }
+  .time-slot { flex: 1; border-right: 1px solid var(--line); position: relative; cursor: pointer; }
   .time-slot:last-child { border-right: none; }
-  .time-slot:hover { background: rgba(168, 162, 148, 0.1); }
-  
-  .time-slot .event {
-    position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px; margin: 0;
-    white-space: normal; overflow: hidden;
-  }
+  .time-slot:hover { background: rgba(168, 162, 148, 0.2); }
+  .time-slot .event { position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px; margin: 0; white-space: normal; }
 
-  /* ================= ADAPTACIÓN MÓVIL ================= */
+  /* ================= MODAL PARA AÑADIR ================= */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-overlay.active { display: flex; }
+  .modal-box { background: var(--cement); border: 3px solid var(--line); box-shadow: 8px 8px 0 var(--shadow); padding: 25px; width: 90%; max-width: 400px; }
+  .modal-box h2 { margin-bottom: 15px; font-family: Georgia, serif; border-bottom: 2px solid var(--line); padding-bottom: 10px; }
+  .modal-box label { display: block; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 10px; color: var(--muted); }
+  .modal-box input, .modal-box select { margin-bottom: 10px; width: 100%; padding: 8px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-family: inherit; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ================= MÓVIL ================= */
   @media (max-width: 700px) {
     body, html { overflow: auto; height: auto; }
-    .calendar-wrapper { min-height: 100vh; }
-    .days-grid { grid-auto-rows: minmax(100px, 1fr); }
+    .calendar-wrapper { min-height: calc(100vh - 120px); }
+    .days-grid { grid-auto-rows: minmax(80px, 1fr); }
     .event { display: none; }
     .week-body { overflow-y: visible; }
+    .cal-header { padding: 10px; }
   }
 </style>
 </head>
 <body>
 
+<!-- CABECERA -->
 <div class="cal-header">
-  <button class="btn-cal">Hoy</button>
+  <button class="btn-cal" onclick="irAHoy()">Hoy</button>
   
   <div class="cal-title">
-    <h2>Noviembre</h2>
-    <span>2026</span>
+    <h2 id="mes-titulo">Noviembre</h2>
+    <span id="anio-titulo">2026</span>
   </div>
 
   <div class="view-selector">
@@ -183,320 +167,255 @@
   </div>
 
   <div class="cal-actions">
-    <button class="btn-cal">‹</button>
-    <button class="btn-cal">›</button>
+    <button class="btn-cal" onclick="cambiarPeriodo(-1)">‹</button>
+    <button class="btn-cal" onclick="cambiarPeriodo(1)">›</button>
   </div>
 </div>
 
 <div class="calendar-wrapper">
   
-  <!-- =========================================
-       VISTA MENSUAL
-       ========================================= -->
+  <!-- ================= VISTA MENSUAL ================= -->
   <div class="view-month" id="vista-mes">
     <div class="weekdays-row">
-      <div class="weekday">Lun</div>
-      <div class="weekday">Mar</div>
-      <div class="weekday">Mié</div>
-      <div class="weekday">Jue</div>
-      <div class="weekday">Vie</div>
-      <div class="weekday">Sáb</div>
-      <div class="weekday">Dom</div>
+      <div class="weekday">Lun</div><div class="weekday">Mar</div><div class="weekday">Mié</div>
+      <div class="weekday">Jue</div><div class="weekday">Vie</div><div class="weekday">Sáb</div><div class="weekday">Dom</div>
     </div>
-
-    <div class="days-grid">
-      <!-- Semana 1 -->
-      <div class="day-cell other-month"><span class="day-num">26</span></div>
-      <div class="day-cell other-month"><span class="day-num">27</span></div>
-      <div class="day-cell other-month"><span class="day-num">28</span></div>
-      <div class="day-cell other-month"><span class="day-num">29</span></div>
-      <div class="day-cell other-month"><span class="day-num">30</span></div>
-      <div class="day-cell other-month"><span class="day-num">31</span></div>
-      <div class="day-cell"><span class="day-num">1</span></div>
-
-      <!-- Semana 2 -->
-      <div class="day-cell"><span class="day-num">2</span><div class="event">Inicio novela</div></div>
-      <div class="day-cell"><span class="day-num">3</span></div>
-      <div class="day-cell"><span class="day-num">4</span></div>
-      <div class="day-cell"><span class="day-num">5</span></div>
-      <div class="day-cell"><span class="day-num">6</span><div class="event terra">Entrega cap. 1</div></div>
-      <div class="day-cell"><span class="day-num">7</span></div>
-      <div class="day-cell"><span class="day-num">8</span></div>
-
-      <!-- Semana 3 -->
-      <div class="day-cell"><span class="day-num">9</span></div>
-      <div class="day-cell"><span class="day-num">10</span></div>
-      <div class="day-cell"><span class="day-num">11</span></div>
-      <div class="day-cell today">
-        <span class="day-num">12</span>
-        <div class="event">Escribir 500 palabras</div>
-        <div class="event outline">Leer 20 min</div>
-      </div>
-      <div class="day-cell"><span class="day-num">13</span></div>
-      <div class="day-cell"><span class="day-num">14</span><div class="event">Reunión equipo</div></div>
-      <div class="day-cell"><span class="day-num">15</span></div>
-
-      <!-- Semana 4 -->
-      <div class="day-cell"><span class="day-num">16</span></div>
-      <div class="day-cell"><span class="day-num">17</span></div>
-      <div class="day-cell"><span class="day-num">18</span><div class="event terra">Entrega cap. 2</div></div>
-      <div class="day-cell"><span class="day-num">19</span></div>
-      <div class="day-cell"><span class="day-num">20</span></div>
-      <div class="day-cell"><span class="day-num">21</span></div>
-      <div class="day-cell"><span class="day-num">22</span></div>
-
-      <!-- Semana 5 -->
-      <div class="day-cell"><span class="day-num">23</span></div>
-      <div class="day-cell"><span class="day-num">24</span></div>
-      <div class="day-cell"><span class="day-num">25</span></div>
-      <div class="day-cell"><span class="day-num">26</span></div>
-      <div class="day-cell"><span class="day-num">27</span></div>
-      <div class="day-cell"><span class="day-num">28</span></div>
-      <div class="day-cell"><span class="day-num">29</span></div>
-
-      <!-- Semana 6 -->
-      <div class="day-cell"><span class="day-num">30</span></div>
-      <div class="day-cell other-month"><span class="day-num">1</span></div>
-      <div class="day-cell other-month"><span class="day-num">2</span></div>
-      <div class="day-cell other-month"><span class="day-num">3</span></div>
-      <div class="day-cell other-month"><span class="day-num">4</span></div>
-      <div class="day-cell other-month"><span class="day-num">5</span></div>
-      <div class="day-cell other-month"><span class="day-num">6</span></div>
-    </div>
+    <div class="days-grid" id="month-days"></div>
   </div>
 
-  <!-- =========================================
-       VISTA SEMANAL
-       ========================================= -->
+  <!-- ================= VISTA SEMANAL ================= -->
   <div class="view-week" id="vista-semana">
-    <div class="week-header">
-      <div class="week-time-col"></div>
-      <div class="week-day-h">Lun 9</div>
-      <div class="week-day-h">Mar 10</div>
-      <div class="week-day-h">Mié 11</div>
-      <div class="week-day-h today">Jue 12</div>
-      <div class="week-day-h">Vie 13</div>
-      <div class="week-day-h">Sáb 14</div>
-      <div class="week-day-h">Dom 15</div>
-    </div>
-
-    <div class="week-body">
-      <!-- Hora 7 -->
-      <div class="time-row">
-        <div class="time-label">07:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-      
-      <!-- Hora 8 -->
-      <div class="time-row">
-        <div class="time-label">08:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 9 -->
-      <div class="time-row">
-        <div class="time-label">09:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"><div class="event terra">Reunión</div></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 10 -->
-      <div class="time-row">
-        <div class="time-label">10:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"><div class="event">Escribir</div></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 11 -->
-      <div class="time-row">
-        <div class="time-label">11:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 12 -->
-      <div class="time-row">
-        <div class="time-label">12:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 13 -->
-      <div class="time-row">
-        <div class="time-label">13:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 14 -->
-      <div class="time-row">
-        <div class="time-label">14:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 15 -->
-      <div class="time-row">
-        <div class="time-label">15:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 16 -->
-      <div class="time-row">
-        <div class="time-label">16:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 17 -->
-      <div class="time-row">
-        <div class="time-label">17:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"><div class="event outline">Gimnasio</div></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 18 -->
-      <div class="time-row">
-        <div class="time-label">18:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 19 -->
-      <div class="time-row">
-        <div class="time-label">19:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 20 -->
-      <div class="time-row">
-        <div class="time-label">20:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 21 -->
-      <div class="time-row">
-        <div class="time-label">21:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-      <!-- Hora 22 -->
-      <div class="time-row">
-        <div class="time-label">22:00</div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-        <div class="time-slot"></div>
-      </div>
-
-    </div>
+    <div class="week-header" id="week-header"></div>
+    <div class="week-body" id="week-body"></div>
   </div>
 
 </div>
 
-<script>
-  function cambiarVista(vista) {
-    const vMes = document.getElementById('vista-mes');
-    const vSem = document.getElementById('vista-semana');
-    const bMes = document.getElementById('btn-v-mes');
-    const bSem = document.getElementById('btn-v-sem');
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <h2>Nueva Cita</h2>
+    <form id="form-evento">
+      <label>Título</label>
+      <input type="text" id="ev-titulo" required placeholder="Ej: Reunión, Dentista...">
+      
+      <label>Fecha</label>
+      <input type="date" id="ev-fecha" required>
+      
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1"><label>Hora Inicio</label><input type="time" id="ev-inicio" required></div>
+        <div style="flex:1"><label>Hora Fin</label><input type="time" id="ev-fin"></div>
+      </div>
 
-    if (vista === 'mes') {
-      vMes.style.display = 'flex';
-      vSem.style.display = 'none';
-      bMes.classList.add('activo');
-      bSem.classList.remove('activo');
-    } else {
-      vMes.style.display = 'none';
-      vSem.style.display = 'flex';
-      bSem.classList.add('activo');
-      bMes.classList.remove('activo');
+      <label>Color</label>
+      <select id="ev-color">
+        <option value="verde">🟢 Normal</option>
+        <option value="terracota">🟠 Importante</option>
+        <option value="azul">🔵 Trabajo</option>
+      </select>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn-cal" onclick="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn-cal" style="background:var(--green); color:white;">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+  let fechaActual = new Date();
+  let vistaActual = 'mes';
+  let usuarioId = null;
+  let listaEventos = [];
+  
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const HORAS = Array.from({length: 16}, (_, i) => i + 7); // 07:00 a 22:00
+
+  function formatFecha(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+  function hoyStr() { const d = new Date(); return formatFecha(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+  // 1. ARRANQUE
+  async function init() {
+    document.body.insertAdjacentHTML('beforeend', bottomNavHTML('calendario'));
+    const loader = document.getElementById('loader');
+    
+    try {
+      const session = await checkUser();
+      if(!session) return;
+      usuarioId = session.user.id;
+
+      await cargarEventos();
+      renderCalendario();
+    } catch (e) {
+      console.error(e);
     }
   }
+
+  async function cargarEventos() {
+    const { data, error } = await supabaseClient.from('eventos').select('*');
+    if(error) { console.error('Error cargando eventos', error); return; }
+    listaEventos = data || [];
+  }
+
+  // 2. NAVEGACIÓN
+  function cambiarVista(v) {
+    vistaActual = v;
+    document.getElementById('btn-v-mes').classList.toggle('activo', v === 'mes');
+    document.getElementById('btn-v-sem').classList.toggle('activo', v === 'semana');
+    document.getElementById('vista-mes').style.display = v === 'mes' ? 'flex' : 'none';
+    document.getElementById('vista-semana').style.display = v === 'semana' ? 'flex' : 'none';
+    renderCalendario();
+  }
+
+  function cambiarPeriodo(dir) {
+    if(vistaActual === 'mes') fechaActual.setMonth(fechaActual.getMonth() + dir);
+    else fechaActual.setDate(fechaActual.getDate() + (dir * 7));
+    renderCalendario();
+  }
+
+  function irAHoy() {
+    fechaActual = new Date();
+    renderCalendario();
+  }
+
+  function renderCalendario() {
+    if(vistaActual === 'mes') renderVistaMes();
+    else renderVistaSemana();
+  }
+
+  // ================= VISTA MENSUAL =================
+  function renderVistaMes() {
+    const anio = fechaActual.getFullYear();
+    const mes = fechaActual.getMonth();
+    document.getElementById('mes-titulo').textContent = MESES[mes];
+    document.getElementById('anio-titulo').textContent = anio;
+
+    const primerDiaMes = new Date(anio, mes, 1);
+    const ultimoDiaMes = new Date(anio, mes + 1, 0);
+    let diaInicioSemana = primerDiaMes.getDay() - 1;
+    if (diaInicioSemana === -1) diaInicioSemana = 6; 
+
+    const diasEnMes = ultimoDiaMes.getDate();
+    const diasMesAnterior = new Date(anio, mes, 0).getDate();
+    const hoy = hoyStr();
+    let html = '';
+
+    // Relleno anterior
+    for (let i = diaInicioSemana; i > 0; i--) {
+      html += `<div class="day-cell other-month"><span class="day-num">${diasMesAnterior - i + 1}</span></div>`;
+    }
+
+    // Días del mes
+    for (let i = 1; i <= diasEnMes; i++) {
+      const fStr = formatFecha(anio, mes, i);
+      const evs = listaEventos.filter(e => e.fecha === fStr).sort((a,b) => a.hora_inicio.localeCompare(b.hora_inicio));
+      
+      let evsHTML = evs.slice(0, 3).map(e => 
+        `<div class="event ${e.color}">${e.hora_inicio ? e.hora_inicio.substring(0,5) : ''} ${esc(e.titulo)}</div>`
+      ).join('');
+      
+      if(evs.length > 3) evsHTML += `<div style="font-size:10px; font-weight:bold; text-align:center;">+ ${evs.length - 3} más</div>`;
+
+      html += `
+        <div class="day-cell ${fStr === hoy ? 'today' : ''}" onclick="abrirModal('${fStr}')">
+          <span class="day-num">${i}</span>
+          ${evsHTML}
+        </div>
+      `;
+    }
+    
+    // Relleno siguiente
+    const celdasTotales = diaInicioSemana + diasEnMes;
+    const celdasRestantes = (7 - (celdasTotales % 7)) % 7;
+    for (let i = 1; i <= celdasRestantes; i++) {
+      html += `<div class="day-cell other-month"><span class="day-num">${i}</span></div>`;
+    }
+    document.getElementById('month-days').innerHTML = html;
+  }
+
+  // ================= VISTA SEMANAL =================
+  function renderVistaSemana() {
+    let lunes = new Date(fechaActual);
+    let dia = lunes.getDay();
+    let diff = lunes.getDate() - dia + (dia === 0 ? -6 : 1); 
+    lunes.setDate(diff);
+
+    const domingo = new Date(lunes);
+    domingo.setDate(lunes.getDate() + 6);
+
+    document.getElementById('mes-titulo').textContent = `${lunes.getDate()} ${MESES[lunes.getMonth()].slice(0,3)} - ${domingo.getDate()} ${MESES[domingo.getMonth()].slice(0,3)}`;
+    document.getElementById('anio-titulo').textContent = lunes.getFullYear();
+
+    // Cabecera
+    let headHTML = `<div class="week-time-col"></div>`;
+    const diasSemana = [];
+    for(let i=0; i<7; i++) {
+      const d = new Date(lunes);
+      d.setDate(d.getDate() + i);
+      diasSemana.push(d);
+      const esHoy = formatFecha(d.getFullYear(), d.getMonth(), d.getDate()) === hoyStr();
+      headHTML += `<div class="week-day-h ${esHoy ? 'today' : ''}" onclick="abrirModal('${formatFecha(d.getFullYear(), d.getMonth(), d.getDate())}')">${DIAS_CORTOS[d.getDay()]} ${d.getDate()}</div>`;
+    }
+    document.getElementById('week-header').innerHTML = headHTML;
+
+    // Cuerpo
+    let bodyHTML = '';
+    HORAS.forEach(hora => {
+      bodyHTML += `<div class="time-row">`;
+      bodyHTML += `<div class="time-label">${String(hora).padStart(2,'0')}:00</div>`;
+      
+      diasSemana.forEach(d => {
+        const fStr = formatFecha(d.getFullYear(), d.getMonth(), d.getDate());
+        const evs = listaEventos.filter(e => e.fecha === fStr && e.hora_inicio.startsWith(String(hora).padStart(2,'0')));
+        
+        let evsHTML = evs.map(e => 
+          `<div class="event ${e.color}">${esc(e.titulo)}</div>`
+        ).join('');
+
+        bodyHTML += `<div class="time-slot" onclick="abrirModal('${fStr}', '${String(hora).padStart(2,'0')}:00')">${evsHTML}</div>`;
+      });
+      bodyHTML += `</div>`;
+    });
+    document.getElementById('week-body').innerHTML = bodyHTML;
+  }
+
+  // ================= MODAL =================
+  function abrirModal(fecha = hoyStr(), hora = '09:00') {
+    document.getElementById('ev-fecha').value = fecha;
+    document.getElementById('ev-inicio').value = hora;
+    document.getElementById('ev-titulo').value = '';
+    document.getElementById('modal').classList.add('active');
+    document.getElementById('ev-titulo').focus();
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  document.getElementById('form-evento').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const titulo = document.getElementById('ev-titulo').value;
+    const fecha = document.getElementById('ev-fecha').value;
+    const hora_inicio = document.getElementById('ev-inicio').value;
+    const hora_fin = document.getElementById('ev-fin').value;
+    const color = document.getElementById('ev-color').value;
+
+    const { error } = await supabaseClient.from('eventos').insert([{
+      titulo, fecha, hora_inicio, hora_fin, color, user_id: usuarioId
+    }]);
+
+    if(error) alert('Error al guardar: ' + error.message);
+    else {
+      cerrarModal();
+      await cargarEventos();
+      renderCalendario();
+    }
+  });
+
+  init();
 </script>
 </body>
 </html>
